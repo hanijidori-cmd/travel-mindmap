@@ -98,10 +98,10 @@
   svg.lines{
     position:absolute; inset:0; width:100%; height:100%;
     overflow:visible; pointer-events:none;
-    opacity:.45;
+    opacity:.58;
   }
   svg.lines path{ fill:none; stroke-linecap:round; }
-  svg.lines path.l1{ stroke-width:1; opacity:.78; }
+  svg.lines path.l1{ stroke-width:1; opacity:.8; }
   svg.lines path.l2{ stroke-width:1; opacity:0; transition:opacity .2s ease; }
   svg.lines path.l3{ stroke-width:1; opacity:0; transition:opacity .2s ease; }
 
@@ -127,7 +127,6 @@
   .node.kw1:hover{
     border-color:var(--ink);
     transform:translate(-50%,-50%) translateY(-1px);
-    box-shadow:0 10px 24px -14px rgba(17,17,17,.35);
   }
   .node.kw1.active{ background:var(--ink); border-color:var(--ink); }
   .node.kw1 .k-title{
