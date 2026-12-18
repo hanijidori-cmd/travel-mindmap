@@ -94,18 +94,45 @@
     width:min(94vw, 980px);
     aspect-ratio:1/1;
     margin:34px auto 8px;
+    overflow:hidden;
+    touch-action:none;
+    cursor:grab;
+    -webkit-user-select:none; user-select:none;
   }
+  .stage.dragging{ cursor:grabbing; }
+  .world{
+    position:absolute; left:0; top:0; width:100%; height:100%;
+    transform-origin:0 0; will-change:transform;
+  }
+  .map-bar{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    max-width:980px; margin:2px auto 0; padding:0 24px;
+  }
+  .map-hint{ display:none; font-size:11px; color:var(--ink-3); letter-spacing:-.005em; margin:0; }
+  .map-ctl{ display:flex; align-items:center; gap:6px; margin-left:auto; }
+  .map-ctl button{
+    width:30px; height:30px; padding:0; border-radius:50%;
+    border:1px solid var(--line); background:var(--bg); color:var(--ink-2);
+    font-family:var(--font-display); font-size:15px; line-height:1; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .map-ctl button.fit{
+    width:auto; padding:0 11px; border-radius:999px;
+    font-family:var(--font-sans); font-size:10.5px; letter-spacing:.02em;
+  }
+  .map-ctl button:hover{ border-color:var(--ink); color:var(--ink); }
   svg.lines{
     position:absolute; inset:0; width:100%; height:100%;
     overflow:visible; pointer-events:none;
     opacity:.58;
   }
-  svg.lines path{ fill:none; stroke-linecap:round; }
+  svg.lines path{ fill:none; stroke-linecap:round; vector-effect:non-scaling-stroke; }
   svg.lines path.l1{ stroke-width:1; opacity:.8; }
   svg.lines path.l2{ stroke-width:1; opacity:0; transition:opacity .2s ease; }
   svg.lines path.l3{ stroke-width:1; opacity:0; transition:opacity .2s ease; }
 
-  .node{ position:absolute; transform:translate(-50%,-50%); cursor:pointer; user-select:none; text-align:center; }
+  .node{ position:absolute; transform:translate(-50%,-50%); cursor:pointer; user-select:none; text-align:center; word-break:keep-all; }
 
   .node.root{
     width:118px;height:118px; border-radius:50%;
@@ -141,7 +168,7 @@
   .node.kw1.active .k-title::before{ background:#FFFFFF; }
 
   .node.kw2{
-    max-width:134px; padding:6px 13px; border-radius:999px;
+    width:max-content; max-width:134px; padding:6px 13px; border-radius:999px;
     background:var(--bg); border:1px solid var(--line);
     font-size:11.5px; font-weight:500; color:var(--ink-2); line-height:1.4;
     letter-spacing:-.005em;
@@ -154,7 +181,7 @@
   .node.kw2.active{ background:var(--ink); border-color:var(--ink); color:#FFFFFF; }
 
   .node.work{
-    max-width:118px; padding:6px 10px; border-radius:2px;
+    width:max-content; max-width:118px; padding:6px 10px; border-radius:2px;
     background:var(--bg); border:1px solid var(--line-2);
     font-size:10.5px; font-weight:400; color:var(--ink-2); line-height:1.35;
     letter-spacing:-.005em;
@@ -300,15 +327,21 @@
 
   @media (max-width:640px){
     .topbar{ padding:22px 20px 16px; }
-    header{ padding:44px 20px 4px; }
+    header{ padding:32px 20px 4px; }
     .panel{ width:100%; left:0; right:0; top:auto; bottom:0; height:auto; max-height:74vh; border-left:none; border-top:1px solid var(--line); border-radius:0; transform:translateY(100%); }
     .panel.open{ transform:translateY(0); }
-    .node.root{ width:86px; height:86px; font-size:16px; box-shadow:0 0 0 5px var(--bg), 0 0 0 6px var(--line); }
-    .node.kw1{ width:100px; padding:8px 7px 9px; }
-    .node.kw1 .k-title{ font-size:11.5px; }
-    .node.kw1 .k-title::before{ margin-bottom:5px; }
-    .node.kw2{ max-width:94px; font-size:9.5px; padding:4px 9px; }
-    .node.work{ max-width:86px; font-size:9px; padding:4px 7px; }
+    .stage{ width:100vw; height:clamp(420px, 53vh, 560px); aspect-ratio:auto; margin:14px auto 4px; }
+    .map-bar{ padding:0 14px; margin-top:6px; flex-wrap:wrap; gap:6px 10px; }
+    .map-ctl{ gap:5px; }
+    .map-ctl button{ width:28px; height:28px; font-size:14px; }
+    .map-ctl button.fit{ padding:0 10px; font-size:10px; }
+    .map-hint{ display:block; font-size:10.5px; }
+    .node.root{ width:84px; height:84px; font-size:17px; box-shadow:0 0 0 5px var(--bg), 0 0 0 6px var(--line); }
+    .node.kw1{ width:92px; padding:8px 6px 9px; }
+    .node.kw1 .k-title{ font-size:12px; line-height:1.32; }
+    .node.kw1 .k-title::before{ margin-bottom:4px; }
+    .node.kw2{ width:max-content; max-width:96px; font-size:10.5px; padding:5px 9px; line-height:1.35; }
+    .node.work{ width:max-content; max-width:96px; font-size:10px; padding:5px 7px; line-height:1.3; }
     .idx-wrap{ padding:34px 16px 60px; }
     .tab{ font-size:12px; padding:7px 15px; }
     .entry{ padding:15px 15px 13px; }
@@ -340,7 +373,17 @@
 
 <div id="mapView">
   <div class="stage" id="stage">
-    <svg class="lines" id="lines" viewBox="0 0 1000 1000"></svg>
+    <div class="world" id="world">
+      <svg class="lines" id="lines" viewBox="0 0 1000 1000"></svg>
+    </div>
+  </div>
+  <div class="map-bar">
+    <p class="map-hint">키워드를 눌러 펼치고, 지도를 끌어 이동하거나 두 손가락으로 확대해 보세요</p>
+    <div class="map-ctl" id="mapCtl">
+      <button type="button" id="zoomOut" aria-label="축소">−</button>
+      <button type="button" id="zoomIn" aria-label="확대">+</button>
+      <button type="button" id="zoomFit" class="fit" aria-label="전체 보기">전체</button>
+    </div>
   </div>
 
   <div class="legend" id="legend"></div>
@@ -519,17 +562,18 @@ const KEYWORDS = [
   }
 ];
 
-const CENTER = {x:500,y:500};
-const R1 = 190, R2 = 330, R3 = 440;
+/* =========================================================
+   방사형 마인드맵 — 반응형 레이아웃 · 충돌 방지 · 확대/이동
+   ========================================================= */
 const stage = document.getElementById('stage');
+const world = document.getElementById('world');
 const linesSvg = document.getElementById('lines');
 const legend = document.getElementById('legend');
 
-function polar(cx,cy,r,angleDeg){
+function polar(r, angleDeg){
   const rad = angleDeg * Math.PI/180;
-  return { x: cx + r*Math.cos(rad), y: cy + r*Math.sin(rad) };
+  return { x: r*Math.cos(rad), y: r*Math.sin(rad) };
 }
-function pct(v){ return (v/10)+'%'; }
 function childAngles(baseAngle, n, spread){
   if(n<=1) return [baseAngle];
   const start = baseAngle - spread/2;
@@ -542,22 +586,45 @@ function curvePath(p1,p2){
   const cx = mx - dy*0.12, cy = my + dx*0.12;
   return `M ${p1.x} ${p1.y} Q ${cx} ${cy} ${p2.x} ${p2.y}`;
 }
-function addPath(p1,p2,color,cls){
+
+const allNodes = [];
+const kwRecords = [];
+const edges = [];
+
+function registerNode(rec, el, kind){
+  rec.el = el; rec.kind = kind;
+  rec.x = 0; rec.y = 0;       // 현재 화면 좌표 (중앙 기준)
+  rec.tx = 0; rec.ty = 0;     // 목표 좌표
+  rec.dx = 0; rec.dy = 0;     // 계산된 좌표
+  rec.w = 0; rec.h = 0;
+  rec.shown = (kind==='root' || kind==='kw1');
+  allNodes.push(rec);
+  return rec;
+}
+function makeEl(cls){
+  const el = document.createElement('div');
+  el.className = 'node ' + cls;
+  world.appendChild(el);
+  return el;
+}
+function addEdge(from, to, color, cls){
   const path = document.createElementNS('http://www.w3.org/2000/svg','path');
-  path.setAttribute('d', curvePath(p1,p2));
   path.setAttribute('stroke', color);
   path.classList.add(cls);
   linesSvg.appendChild(path);
+  edges.push({ from, to, path });
   return path;
 }
+function isVisible(n){
+  return n.kind==='root' || n.kind==='kw1' || n.el.classList.contains('show');
+}
 
-// root
-const rootEl = document.createElement('div');
-rootEl.className = 'node root';
-rootEl.style.left = '50%'; rootEl.style.top = '50%';
+// ---- root ----
+const rootEl = makeEl('root');
 rootEl.textContent = '여행';
-stage.appendChild(rootEl);
+const rootRec = registerNode({ pinned:true, parent:null }, rootEl, 'root');
 rootEl.addEventListener('click', ()=>{
+  if(suppressClick) return;
   openPanel({
     tag:'아카이브 전체', tagColor:'#111111',
     title:'여행 아카이브 · 핵심 논지',
@@ -566,65 +633,37 @@ rootEl.addEventListener('click', ()=>{
   });
 });
 
-const kwAngles = childAngles(-90, KEYWORDS.length, 360 - 360/KEYWORDS.length);
-// evenly distribute around full circle
-const evenAngles = KEYWORDS.map((_,i)=> -90 + (360/KEYWORDS.length)*i);
-
 const legendItems = [];
 
 KEYWORDS.forEach((kw, ki)=>{
-  const angle1 = evenAngles[ki];
-  const pos1 = polar(CENTER.x, CENTER.y, R1, angle1);
-
-  const kw1El = document.createElement('div');
-  kw1El.className = 'node kw1';
-  kw1El.style.left = pct(pos1.x); kw1El.style.top = pct(pos1.y);
+  const angle1 = -90 + (360/KEYWORDS.length)*ki;
+  const kw1El = makeEl('kw1');
   kw1El.style.setProperty('--c', kw.color);
   kw1El.innerHTML = `<div class="k-title">${kw.label}</div>`;
-  stage.appendChild(kw1El);
-  addPath(CENTER, pos1, kw.color, 'l1');
+  const kRec = registerNode({ ki, angle: angle1, expanded:false, parent: rootRec, aspects: [] }, kw1El, 'kw1');
+  kwRecords.push(kRec);
+  addEdge(rootRec, kRec, kw.color, 'l1');
   legendItems.push(`<span><i style="background:${kw.color}"></i>${kw.label}</span>`);
 
-  const aspectSpread = kw.aspects.length >= 3 ? 50 : 34;
-  const aAngles = childAngles(angle1, kw.aspects.length, aspectSpread);
-
-  const aspectEls = [];
-  const aspectLines = [];
-
   kw.aspects.forEach((asp, ai)=>{
-    const pos2 = polar(CENTER.x, CENTER.y, R2, aAngles[ai]);
-    const kw2El = document.createElement('div');
-    kw2El.className = 'node kw2';
-    kw2El.style.left = pct(pos2.x); kw2El.style.top = pct(pos2.y);
+    const kw2El = makeEl('kw2');
     kw2El.style.setProperty('--c', kw.color);
     kw2El.textContent = asp.label;
-    stage.appendChild(kw2El);
-    aspectEls.push(kw2El);
-
-    const line2 = addPath(pos1, pos2, kw.color, 'l2');
-    aspectLines.push(line2);
-
-    const workSpread = asp.works.length >= 3 ? 40 + (asp.works.length - 3) * 12 : 24;
-    const wAngles = childAngles(aAngles[ai], asp.works.length, workSpread);
-
-    const workEls = [];
-    const workLines = [];
+    const aRec = registerNode({ ki, ai, angle: angle1, expanded:false, parent:kRec, works: [], workEdges: [] }, kw2El, 'kw2');
+    kRec.aspects.push(aRec);
+    aRec.line2 = addEdge(kRec, aRec, kw.color, 'l2');
 
     asp.works.forEach((w, wi)=>{
-      const pos3 = polar(CENTER.x, CENTER.y, R3, wAngles[wi]);
-      const workEl = document.createElement('div');
-      workEl.className = 'node work';
-      workEl.style.left = pct(pos3.x); workEl.style.top = pct(pos3.y);
+      const workEl = makeEl('work');
       workEl.style.setProperty('--c', kw.color);
       workEl.textContent = w.title;
-      stage.appendChild(workEl);
-      workEls.push(workEl);
-
-      const line3 = addPath(pos2, pos3, kw.color, 'l3');
-      workLines.push(line3);
+      const wRec = registerNode({ ki, ai, wi, parent:aRec }, workEl, 'work');
+      aRec.works.push(wRec);
+      aRec.workEdges.push(addEdge(aRec, wRec, kw.color, 'l3'));
 
       workEl.addEventListener('click', (e)=>{
         e.stopPropagation();
+        if(suppressClick) return;
         document.querySelectorAll('.node.work.selected').forEach(el=>el.classList.remove('selected'));
         workEl.classList.add('selected');
         openPanel({
@@ -639,37 +678,473 @@ KEYWORDS.forEach((kw, ki)=>{
       });
     });
 
-    let aExpanded = false;
     kw2El.addEventListener('click', (e)=>{
       e.stopPropagation();
-      aExpanded = !aExpanded;
-      kw2El.classList.toggle('active', aExpanded);
-      workEls.forEach(el=>el.classList.toggle('show', aExpanded));
-      workLines.forEach(l=> l.style.opacity = aExpanded ? 0.6 : 0);
+      if(suppressClick) return;
+      aRec.expanded = !aRec.expanded;
+      kw2El.classList.toggle('active', aRec.expanded);
+      aRec.works.forEach(w=> w.el.classList.toggle('show', aRec.expanded));
+      aRec.workEdges.forEach(l=> l.style.opacity = aRec.expanded ? 0.6 : 0);
+      relayout(aRec.expanded ? aRec : null);
     });
 
-    // expose collapse function for parent keyword collapse cascade
-    kw2El._collapse = ()=>{
-      aExpanded = false;
+    aRec._collapse = ()=>{
+      if(!aRec.expanded) return;
+      aRec.expanded = false;
       kw2El.classList.remove('active');
-      workEls.forEach(el=>el.classList.remove('show'));
-      workLines.forEach(l=> l.style.opacity = 0);
+      aRec.works.forEach(w=> w.el.classList.remove('show'));
+      aRec.workEdges.forEach(l=> l.style.opacity = 0);
     };
   });
 
-  let kExpanded = false;
   kw1El.addEventListener('click', ()=>{
-    kExpanded = !kExpanded;
-    kw1El.classList.toggle('active', kExpanded);
-    aspectEls.forEach(el=>el.classList.toggle('show', kExpanded));
-    aspectLines.forEach(l=> l.style.opacity = kExpanded ? 0.6 : 0);
-    if(!kExpanded){
-      aspectEls.forEach(el=>{ if(el._collapse) el._collapse(); });
-    }
+    if(suppressClick) return;
+    kRec.expanded = !kRec.expanded;
+    kw1El.classList.toggle('active', kRec.expanded);
+    kRec.aspects.forEach(a=>{
+      a.el.classList.toggle('show', kRec.expanded);
+      a.line2.style.opacity = kRec.expanded ? 0.6 : 0;
+      if(!kRec.expanded && a._collapse) a._collapse();
+    });
+    relayout(kRec.expanded ? kRec : null);
   });
 });
 
 legend.innerHTML = legendItems.join('');
+
+/* ---------- 레이아웃 엔진 ---------- */
+const COMPACT_MQ = window.matchMedia('(max-width: 640px)');
+const isCompact = () => COMPACT_MQ.matches;
+const prefersReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let W = 0, H = 0, cx = 0, cy = 0;
+
+function measureNodes(){
+  for(const n of allNodes){ n.w = n.el.offsetWidth || 0; n.h = n.el.offsetHeight || 0; }
+}
+function rectsOverlap(a, b, gap){
+  return Math.abs(a.dx - b.dx) < (a.w + b.w)/2 + gap &&
+         Math.abs(a.dy - b.dy) < (a.h + b.h)/2 + gap;
+}
+
+function computeR1(gap, compact){
+  const rootR = Math.max(rootRec.w, rootRec.h)/2;
+  let minR = 0;
+  for(const k of kwRecords){
+    const rad = k.angle*Math.PI/180;
+    const reach = Math.abs(Math.cos(rad))*k.w/2 + Math.abs(Math.sin(rad))*k.h/2;
+    minR = Math.max(minR, rootR + reach + gap*1.5);
+  }
+  let R = Math.max(minR, compact ? 0 : 190*Math.min(W,H)/1000);
+  const collide = () => {
+    const pts = kwRecords.map(k=> polar(R, k.angle));
+    for(let i=0;i<kwRecords.length;i++){
+      for(let j=i+1;j<kwRecords.length;j++){
+        const a=kwRecords[i], b=kwRecords[j];
+        if(Math.abs(pts[i].x-pts[j].x) < (a.w+b.w)/2+gap &&
+           Math.abs(pts[i].y-pts[j].y) < (a.h+b.h)/2+gap) return true;
+      }
+    }
+    return false;
+  };
+  for(let guard=0; guard<300 && collide(); guard++) R += 2;
+  return R;
+}
+
+function relax(list, gap){
+  const pinned = (n)=> n.kind==='root' || n.kind==='kw1';
+  for(let iter=0; iter<500; iter++){
+    let moved = false;
+    for(let i=0;i<list.length;i++){
+      const a = list[i];
+      for(let j=i+1;j<list.length;j++){
+        const b = list[j];
+        const ox = (a.w+b.w)/2 + gap - Math.abs(a.dx-b.dx);
+        if(ox <= 0) continue;
+        const oy = (a.h+b.h)/2 + gap - Math.abs(a.dy-b.dy);
+        if(oy <= 0) continue;
+        moved = true;
+        const aPin = pinned(a), bPin = pinned(b);
+        if(ox < oy){
+          const dir = (b.dx - a.dx >= 0) ? 1 : -1;
+          const d = ox/2 + 0.5;
+          if(!aPin && !bPin){ a.dx -= dir*d; b.dx += dir*d; }
+          else if(aPin && !bPin){ b.dx += dir*d*2; }
+          else if(!aPin && bPin){ a.dx -= dir*d*2; }
+        } else {
+          const dir = (b.dy - a.dy >= 0) ? 1 : -1;
+          const d = oy/2 + 0.5;
+          if(!aPin && !bPin){ a.dy -= dir*d; b.dy += dir*d; }
+          else if(aPin && !bPin){ b.dy += dir*d*2; }
+          else if(!aPin && bPin){ a.dy -= dir*d*2; }
+        }
+      }
+    }
+    if(!moved) break;
+  }
+}
+
+function layoutCompute(){
+  if(!W || !H) return;
+  linesSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  measureNodes();
+  const compact = isCompact();
+  const gap = compact ? 8 : 10;
+
+  // 1) 키워드 링
+  const R1 = computeR1(gap, compact);
+  rootRec.dx = 0; rootRec.dy = 0;
+  kwRecords.forEach(k=>{
+    const p = polar(R1, k.angle);
+    k.dx = p.x; k.dy = p.y;
+  });
+
+  const baseScale = Math.min(W,H)/1000;
+  const expandedKws = kwRecords.filter(k=>k.expanded);
+  const expandedAspects = [];
+  kwRecords.forEach(k=> k.aspects.forEach(a=>{ if(a.expanded) expandedAspects.push(a); }));
+
+  // 2) 측면 링 — 펼쳐진 키워드가 있을 때만 반경을 넓혀 겹침을 없앤다
+  let R2 = Math.max(R1 * 1.75, compact ? 0 : 330 * baseScale);
+  const placeAspects = (R)=>{
+    for(const k of expandedKws){
+      const n = k.aspects.length;
+      const maxW = Math.max(...k.aspects.map(a=>Math.hypot(a.w, a.h)));
+      let spread = 0;
+      if(n > 1){
+        const step = 2*Math.asin(Math.min(0.9,(maxW+gap)/(2*R)))*180/Math.PI;
+        const base = n >= 3 ? 50 : 34;
+        spread = Math.min(Math.max(step*(n-1), base*0.72), 44);
+      }
+      const angs = childAngles(k.angle, n, spread);
+      k.aspects.forEach((a,i)=>{
+        a.angle = angs[i];
+        const p = polar(R, a.angle);
+        a.dx = p.x; a.dy = p.y;
+      });
+    }
+  };
+  const aspectsCollide = (R)=>{
+    placeAspects(R);
+    const list = allNodes.filter(n=> n.kind==='root' || n.kind==='kw1' || (n.kind==='kw2' && n.el.classList.contains('show')));
+    for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
+      if(rectsOverlap(list[i], list[j], gap)) return true;
+    }
+    return false;
+  };
+  if(expandedKws.length){
+    let guard = 0;
+    while(aspectsCollide(R2) && guard < 300){ R2 += 3; guard++; }
+    placeAspects(R2);
+  }
+
+  // 3) 작품 링 — 펼쳐진 측면이 있을 때만
+  let R3 = Math.max(R1 * 2.32, compact ? 0 : 440 * baseScale);
+  const placeWorks = (R)=>{
+    for(const a of expandedAspects){
+      const n = a.works.length;
+      const maxW = Math.max(...a.works.map(w=>Math.hypot(w.w, w.h)));
+      let spread = 0;
+      if(n > 1){
+        const step = 2*Math.asin(Math.min(0.9,(maxW+gap)/(2*R)))*180/Math.PI;
+        spread = Math.min(step*(n-1), 200);
+      }
+      const angs = childAngles(a.angle, n, spread);
+      a.works.forEach((w,i)=>{
+        const p = polar(R, angs[i]);
+        w.dx = p.x; w.dy = p.y;
+      });
+    }
+  };
+  const worksCollide = (R)=>{
+    placeWorks(R);
+    const list = allNodes.filter(isVisible);
+    for(let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++){
+      if(rectsOverlap(list[i], list[j], gap)) return true;
+    }
+    return false;
+  };
+  if(expandedAspects.length){
+    let guard = 0;
+    while(worksCollide(R3) && guard < 400){ R3 += 4; guard++; }
+    placeWorks(R3);
+  }
+
+  // 4) 목표 좌표 확정 + 미세 겹침 안전장치
+  for(const n of allNodes){ n.tx = n.dx; n.ty = n.dy; }
+  const visList = allNodes.filter(isVisible);
+  relax(visList, gap);
+  for(const n of visList){ n.tx = n.dx; n.ty = n.dy; }
+  rootRec.tx = 0; rootRec.ty = 0;
+  kwRecords.forEach(k=>{ const p = polar(R1, k.angle); k.tx = p.x; k.ty = p.y; });
+}
+
+/* ---------- 좌표 그리기 · 애니메이션 ---------- */
+function placeNode(n, x, y){
+  n.el.style.left = (cx + x) + 'px';
+  n.el.style.top  = (cy + y) + 'px';
+}
+function redrawEdges(){
+  for(const e of edges){
+    const a = e.from, b = e.to;
+    e.path.setAttribute('d', curvePath({x: cx + a.x, y: cy + a.y}, {x: cx + b.x, y: cy + b.y}));
+  }
+}
+
+let layoutAnim = null;
+function animateLayout(instant){
+  if(layoutAnim){ cancelAnimationFrame(layoutAnim); layoutAnim = null; }
+  const vis = allNodes.filter(isVisible);
+  const starts = new Map();
+  for(const n of vis){
+    if(!instant && !prefersReduced() && n.shown) starts.set(n, {x:n.x, y:n.y});
+    else { n.x = n.tx; n.y = n.ty; }
+    if(!starts.has(n)) placeNode(n, n.x, n.y);
+  }
+  for(const n of allNodes){ if(!isVisible(n)){ n.x = n.tx; n.y = n.ty; placeNode(n, n.x, n.y); } }
+  redrawEdges();
+  if(instant || prefersReduced() || !starts.size){
+    for(const n of vis){ n.x = n.tx; n.y = n.ty; placeNode(n, n.x, n.y); n.shown = true; }
+    for(const n of allNodes){ if(!isVisible(n)) n.shown = false; }
+    redrawEdges();
+    return;
+  }
+  const movers = vis.filter(n=> starts.has(n));
+  const dur = 300;
+  const t0 = performance.now();
+  const step = (t)=>{
+    const k = Math.min(1,(t - t0)/dur);
+    const e = 1 - Math.pow(1-k, 3);
+    for(const n of movers){
+      const s0 = starts.get(n);
+      n.x = s0.x + (n.tx - s0.x)*e;
+      n.y = s0.y + (n.ty - s0.y)*e;
+      placeNode(n, n.x, n.y);
+    }
+    redrawEdges();
+    if(k < 1){ layoutAnim = requestAnimationFrame(step); }
+    else {
+      layoutAnim = null;
+      for(const n of allNodes){
+        if(isVisible(n)){ n.x = n.tx; n.y = n.ty; placeNode(n, n.x, n.y); n.shown = true; }
+        else n.shown = false;
+      }
+      redrawEdges();
+    }
+  };
+  layoutAnim = requestAnimationFrame(step);
+}
+
+/* ---------- 화면 맞춤 · 확대/이동 ---------- */
+let view = { s:1, tx:0, ty:0 };
+let viewAnim = null;
+const MIN_ZOOM = 0.35, MAX_ZOOM = 2.2;
+
+function applyView(){
+  world.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${view.s})`;
+}
+function cancelViewAnim(){ if(viewAnim){ cancelAnimationFrame(viewAnim); viewAnim = null; } }
+function animateView(target, instant){
+  cancelViewAnim();
+  if(instant || prefersReduced()){
+    view = { s:target.s, tx:target.tx, ty:target.ty };
+    applyView();
+    return;
+  }
+  const from = { s:view.s, tx:view.tx, ty:view.ty };
+  const dur = 320;
+  const t0 = performance.now();
+  const step = (t)=>{
+    const k = Math.min(1,(t - t0)/dur);
+    const e = 1 - Math.pow(1-k, 3);
+    view.s  = from.s  + (target.s  - from.s )*e;
+    view.tx = from.tx + (target.tx - from.tx)*e;
+    view.ty = from.ty + (target.ty - from.ty)*e;
+    applyView();
+    if(k < 1){ viewAnim = requestAnimationFrame(step); }
+    else { viewAnim = null; }
+  };
+  viewAnim = requestAnimationFrame(step);
+}
+function focusNodes(rec){
+  const k = kwRecords[rec.ki];
+  const set = new Set([rootRec, k]);
+  if(rec.kind === 'kw2'){
+    set.add(rec);
+    rec.works.forEach(w=>{ if(w.el.classList.contains('show')) set.add(w); });
+  } else if(k.expanded){
+    k.aspects.forEach(a=>{ if(a.el.classList.contains('show')) set.add(a); });
+  }
+  return allNodes.filter(n=> set.has(n));
+}
+function computeFitView(focusRec){
+  const compact = isCompact();
+  const useFocus = compact && focusRec && focusRec.kind === 'kw2';
+  const nodes = useFocus ? focusNodes(focusRec) : allNodes.filter(isVisible);
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for(const n of nodes){
+    minX = Math.min(minX, n.tx - n.w/2);
+    minY = Math.min(minY, n.ty - n.h/2);
+    maxX = Math.max(maxX, n.tx + n.w/2);
+    maxY = Math.max(maxY, n.ty + n.h/2);
+  }
+  const pad = compact ? 8 : 24;
+  const bw = Math.max(1, maxX - minX), bh = Math.max(1, maxY - minY);
+  let s = Math.min((W - pad*2)/bw, (H - pad*2)/bh, 1);
+  const minS = compact ? 0.62 : 0.72;
+  s = Math.max(minS, s);
+  const bcx = cx + (minX + maxX)/2;
+  const bcy = cy + (minY + maxY)/2;
+  return { s, tx: W/2 - bcx*s, ty: H/2 - bcy*s };
+}
+
+function relayout(focusRec, opts){
+  if(!W || !H) return;
+  layoutCompute();
+  animateLayout(opts && opts.instant);
+  animateView(computeFitView(focusRec), opts && opts.instant);
+}
+
+/* ---------- 포인터: 드래그 이동 · 핀치 확대 ---------- */
+let suppressClick = false;
+const pointers = new Map();
+let dragMeta = null;
+let pinchMeta = null;
+
+function stagePoint(e){
+  const rect = stage.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+function zoomAt(px, py, factor){
+  const ns = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.s * factor));
+  const r = ns / view.s;
+  view.tx = px - (px - view.tx) * r;
+  view.ty = py - (py - view.ty) * r;
+  view.s = ns;
+  applyView();
+}
+
+stage.addEventListener('pointerdown', (e)=>{
+  if(e.target.closest('.map-ctl')) return;
+  cancelViewAnim();
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(pointers.size === 1){
+    suppressClick = false;
+    dragMeta = { startX:e.clientX, startY:e.clientY, lastX:e.clientX, lastY:e.clientY, moved:false };
+  } else if(pointers.size === 2){
+    if(dragMeta) dragMeta.moved = true;
+    suppressClick = true;
+    const pts = [...pointers.values()];
+    const rect = stage.getBoundingClientRect();
+    pinchMeta = {
+      dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y),
+      mx: (pts[0].x + pts[1].x)/2 - rect.left,
+      my: (pts[0].y + pts[1].y)/2 - rect.top
+    };
+  }
+});
+window.addEventListener('pointermove', (e)=>{
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if(pointers.size === 2){
+    const pts = [...pointers.values()];
+    const rect = stage.getBoundingClientRect();
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    const mx = (pts[0].x + pts[1].x)/2 - rect.left;
+    const my = (pts[0].y + pts[1].y)/2 - rect.top;
+    if(pinchMeta && pinchMeta.dist > 0 && dist > 0){
+      const ns = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, view.s * (dist / pinchMeta.dist)));
+      const r = ns / view.s;
+      view.tx = mx - (pinchMeta.mx - view.tx) * r;
+      view.ty = my - (pinchMeta.my - view.ty) * r;
+      view.s = ns;
+      applyView();
+    }
+    pinchMeta = { dist, mx, my };
+    return;
+  }
+  if(pointers.size === 1 && dragMeta){
+    const dx = e.clientX - dragMeta.lastX, dy = e.clientY - dragMeta.lastY;
+    dragMeta.lastX = e.clientX; dragMeta.lastY = e.clientY;
+    if(!dragMeta.moved && Math.abs(e.clientX - dragMeta.startX) + Math.abs(e.clientY - dragMeta.startY) > 7){
+      dragMeta.moved = true; suppressClick = true;
+      stage.classList.add('dragging');
+    }
+    if(dragMeta.moved){
+      view.tx += dx; view.ty += dy; applyView();
+    }
+  }
+});
+function endPointer(e){
+  if(!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if(pointers.size < 2) pinchMeta = null;
+  if(pointers.size === 1){
+    const p = [...pointers.values()][0];
+    dragMeta = { startX:p.x, startY:p.y, lastX:p.x, lastY:p.y, moved:true };
+  }
+  if(pointers.size === 0){
+    if(dragMeta && dragMeta.moved){
+      stage.classList.remove('dragging');
+      setTimeout(()=>{ suppressClick = false; }, 0);
+    }
+    dragMeta = null;
+  }
+}
+window.addEventListener('pointerup', endPointer);
+window.addEventListener('pointercancel', endPointer);
+
+stage.addEventListener('wheel', (e)=>{
+  if(!(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  cancelViewAnim();
+  const p = stagePoint(e);
+  zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.01));
+}, { passive:false });
+stage.addEventListener('dragstart', (e)=> e.preventDefault());
+
+document.getElementById('zoomIn').addEventListener('click', ()=>{
+  cancelViewAnim();
+  zoomAt(W/2, H/2, 1.25);
+});
+document.getElementById('zoomOut').addEventListener('click', ()=>{
+  cancelViewAnim();
+  zoomAt(W/2, H/2, 0.8);
+});
+document.getElementById('zoomFit').addEventListener('click', ()=>{
+  animateView(computeFitView(null));
+});
+
+/* ---------- 기기 크기 대응 ---------- */
+function refreshSize(instant){
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if(!w || !h) return false;
+  W = w; H = h; cx = W/2; cy = H/2;
+  linesSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  if(instant) relayout(null, { instant:true });
+  return true;
+}
+function ensureMapSized(){
+  if(!stage.clientWidth) return;
+  if(W === stage.clientWidth && H === stage.clientHeight) return;
+  refreshSize(true);
+}
+let resizeTimer = null;
+function onResize(){
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>{
+    if(!stage.clientWidth) return;
+    W = stage.clientWidth; H = stage.clientHeight; cx = W/2; cy = H/2;
+    linesSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    relayout(null, { instant:true });
+  }, 140);
+}
+window.addEventListener('resize', onResize);
+if(COMPACT_MQ.addEventListener) COMPACT_MQ.addEventListener('change', onResize);
+if(document.fonts && document.fonts.ready){
+  document.fonts.ready.then(()=>{ if(stage.clientWidth) setTimeout(()=>{ W = stage.clientWidth; H = stage.clientHeight; cx = W/2; cy = H/2; linesSvg.setAttribute('viewBox', `0 0 ${W} ${H}`); relayout(null, { instant:true }); }, 60); });
+}
+window.addEventListener('load', ()=>{ if(stage.clientWidth) ensureMapSized.call(null); });
 
 // panel
 const panel = document.getElementById('panel');
@@ -908,6 +1383,7 @@ function showView(view){
   }
   closePanel();
   window.scrollTo({top:0, behavior:'auto'});
+  if(!isIndex) ensureMapSized();
 }
 
 tabButtons.forEach(t=>{
@@ -926,6 +1402,7 @@ window.addEventListener('hashchange', applyHash);
 
 render();
 applyHash();
+ensureMapSized();
 </script>
 </body>
 </html>
